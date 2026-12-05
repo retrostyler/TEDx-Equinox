@@ -1,23 +1,26 @@
-const main = () => {
-    const second = 1000
-    const minute = second * 60
-    const hour = minute * 60
-    const day = hour * 24
-        
-    const EVENTDATE = new Date('July 30, 2023, 17:00:00')
-   
-    const countDown = new Date(EVENTDATE).getTime()
-    const x = setInterval(() => {
-          const now = new Date().getTime()
-          const distance = countDown - now
-          
-          document.getElementById("days").innerText = Math.floor(distance / day)
-          document.getElementById("hours").innerText = Math.floor((distance % day) / (hour))
-          document.getElementById("minutes").innerText = Math.floor((distance % hour) / (minute))
-          document.getElementById("seconds").innerText = Math.floor((distance % minute) / second)
-        }, 0)
+// Historical event countdown. Date is explicitly in India Standard Time.
+const EVENT_DATE = new Date("2023-07-30T17:00:00+05:30").getTime();
+
+function renderCountdown() {
+    const distance = Math.max(0, EVENT_DATE - Date.now());
+    const units = {
+        days: Math.floor(distance / 86400000),
+        hours: Math.floor(distance / 3600000) % 24,
+        minutes: Math.floor(distance / 60000) % 60,
+        seconds: Math.floor(distance / 1000) % 60,
+    };
+    for (const [id, value] of Object.entries(units)) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = String(value).padStart(2, "0");
     }
- main();
+    return distance > 0;
+}
+
+if (renderCountdown()) {
+    const timer = setInterval(() => {
+        if (!renderCountdown()) clearInterval(timer);
+    }, 1000);
+}
 
 const first = {
     title: 'TEDx topic',
@@ -40,11 +43,8 @@ function leftClick(){
     }else{
         i--;
     }
-    console.log(i);
-    console.log(data[i].title);
-    console.log(data[i].description);
-    document.getElementById("title").innerHTML = data[i].title;
-    document.getElementById("description").innerHTML = data[i].description;
+    document.getElementById("title").textContent = data[i].title;
+    document.getElementById("description").textContent = data[i].description;
 } 
 
 function rightClick(){
@@ -53,6 +53,6 @@ function rightClick(){
     }else{
         i++;
     }    
-    document.getElementById("title").innerHTML = data[i].title;
-    document.getElementById("description").innerHTML = data[i].description;
+    document.getElementById("title").textContent = data[i].title;
+    document.getElementById("description").textContent = data[i].description;
 }
